@@ -5,9 +5,10 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { HomeHero } from '@/components/home-hero'
 import { LabMap } from '@/components/lab-map'
+import { PageDots } from '@/components/page-dots'
 import { SiteFooter } from '@/components/site-footer'
 import { CHANGES } from '@/changelog'
-import { LABS, SUBJECTS, type SubjectKey, hasOffline, offlineUrl } from '@/labs'
+import { LABS, SUBJECTS, type SubjectKey } from '@/labs'
 import './home.css'
 
 export default function App() {
@@ -20,23 +21,22 @@ export default function App() {
     const on = (e: KeyboardEvent) => { if (e.key === 'Escape') setLog(false) }
     window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on)
   }, [log])
+  // 首页按屏翻页：只在首页给整个页面开滚动吸附
+  useEffect(() => { document.documentElement.classList.add('snap-home'); return () => document.documentElement.classList.remove('snap-home') }, [])
   const day = (d: string) => `${Number(d.slice(5, 7))} 月 ${Number(d.slice(8, 10))} 日`
 
   const pool = useMemo(() => LABS.filter(l =>
     (grade === 'all' || l.grade === grade) &&
     (!q.trim() || (l.name + l.desc + l.pts.join('') + l.book + SUBJECTS[l.s]).includes(q.trim()))), [grade, q])
-  // 离线包的下载入口：看着哪个学科就给哪个学科的包；看“全部”时给全部和各学科的
-  const packs: [string, string][] = subject === 'all'
-    ? [['all', '全部'], ...(Object.keys(SUBJECTS) as SubjectKey[]).filter(k => LABS.some(l => l.s === k && hasOffline(l))).map((k): [string, string] => [k, SUBJECTS[k]])]
-    : LABS.some(l => l.s === subject && hasOffline(l)) ? [[subject, `${SUBJECTS[subject]}（${LABS.filter(l => l.s === subject && hasOffline(l)).length} 间）`]] : []
   const count = (k: 'all' | SubjectKey) => pool.filter(l => k === 'all' || l.s === k).length
 
   return (
     <>
       <HomeHero onLog={() => setLog(true)} />
 
-      <main id="labs" className="mx-auto max-w-[1360px] scroll-mt-0 px-4 pb-24 sm:px-10">
-        <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 border-b bg-background/92 px-4 pt-3 backdrop-blur sm:-mx-10 sm:px-10">
+      <main id="labs">
+        <div className="sticky top-0 z-20 border-b bg-background/92 backdrop-blur">
+         <div className="mx-auto flex h-[var(--barh)] max-w-[1360px] items-end gap-2 px-4 sm:px-10">
           <Tabs value={subject} onValueChange={v => setSubject(v as typeof subject)} className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
             <TabsList variant="line" className="h-11 gap-1 p-0">
               {(['all', ...Object.keys(SUBJECTS)] as ('all' | SubjectKey)[]).map(k => (
@@ -56,17 +56,15 @@ export default function App() {
             <Input value={q} onChange={e => setQ(e.target.value)} placeholder="搜索" aria-label="搜索实验"
               className="h-7 w-28 border-0 bg-transparent pl-7 text-[13.5px] shadow-none transition-[width,background] hover:bg-accent focus-visible:w-44 focus-visible:bg-accent focus-visible:ring-0" />
           </label>
+         </div>
         </div>
 
-        {packs.length > 0 && (
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-            <span>离线包：下载后解压，双击就能用，不用联网</span>
-            {packs.map(([k, t]) => <a key={k} href={offlineUrl(k)} className="text-foreground underline-offset-2 hover:text-primary hover:underline">{t}</a>)}
-          </p>
-        )}
-        {pool.some(l => subject === 'all' || l.s === subject) ? <LabMap labs={pool} subject={subject} full={!!q.trim()} /> : <p className="w-full py-14 text-center text-faint">没有找到相关的实验</p>}
-        <SiteFooter />
+        {pool.some(l => subject === 'all' || l.s === subject) ? <LabMap labs={pool} subject={subject} full={!!q.trim()} /> : <p className="snap-page flex min-h-[50svh] w-full items-center justify-center text-faint">没有找到相关的实验</p>}
+        <div id="more" data-page="更多" className="snap-page border-t bg-background">
+          <div className="mx-auto max-w-[1360px] px-4 pb-20 sm:px-10"><SiteFooter /></div>
+        </div>
       </main>
+      <PageDots watch={`${subject}|${grade}|${q.trim()}`} />
       {log && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4" onClick={() => setLog(false)}>
           <div role="dialog" aria-modal="true" aria-label="更新记录" onClick={e => e.stopPropagation()} className="flex max-h-[84vh] w-full max-w-[600px] flex-col overflow-hidden rounded-xl border bg-background shadow-[0_18px_50px_rgb(15_15_15/0.2)]">

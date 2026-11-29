@@ -17,7 +17,7 @@ export function SiteFooter() {
   const paid = !!(SITE.contact.text || SITE.contact.qr)
   const channels = SITE.channels.filter(c => c.id || c.url || c.qr)
   return (
-    <footer className="mt-16 border-t pt-8">
+    <footer className="pt-14">
       <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         <Way title="课堂使用" lines={['每间实验室都可下载为单个网页文件，拷到教室电脑上双击即可打开，无需联网。']}>
           <a className={link} href={offlineUrl('all')}>下载全部离线包</a>

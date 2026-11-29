@@ -21,9 +21,9 @@ export function HomeHero({ onLog }: { onLog: () => void }) {
   const lucky = () => { const l = live[Math.floor(Math.random() * live.length)]; if (l?.href) location.href = l.href }
   const intro = `${import.meta.env.BASE_URL}intro/index.html`
   // 首屏那一行关键词
-  const facts = [`${live.length} 间三维实验室`, `${lessons} 个课次`, '初中到高中 · 五个学科', '一键自动演示 · 带讲解', '不联网也能用']
+  const facts = [`${live.length} 间三维实验室`, `${lessons} 个课次`, `初中到高中 · ${new Set(live.map(l => l.s)).size} 个学科`, '一键自动演示 · 带讲解', '不联网也能用']
   return (
-    <section className="relative isolate flex h-[88vh] max-h-[860px] min-h-[600px] flex-col overflow-hidden bg-[#0a0c0f] text-white">
+    <section id="top" data-page="开始" className="snap-page relative isolate flex h-svh min-h-[560px] flex-col overflow-hidden bg-[#0a0c0f] text-white">
       <div className="wall" aria-hidden="true">
         <div className="wall-plane">
           {rows.map((row, r) => (
@@ -58,7 +58,7 @@ export function HomeHero({ onLog }: { onLog: () => void }) {
       </header>
 
       <div className="pointer-events-none relative z-10 mt-auto px-6 pb-14 sm:px-12 sm:pb-20 lg:px-16">
-        <h1 className="max-w-[13em] text-[40px] leading-[1.12] font-bold tracking-tight sm:text-[58px] lg:text-[68px]">
+        <h1 className="max-w-[13em] text-[34px] leading-[1.15] font-bold tracking-tight sm:text-[58px] lg:text-[68px]">
           <span className="rise block" style={{ animationDelay: '0.05s' }}>课本里的每个单元，</span>
           <span className="rise block" style={{ animationDelay: '0.2s' }}>都有一间能动手的实验室</span>
         </h1>
@@ -71,6 +71,11 @@ export function HomeHero({ onLog }: { onLog: () => void }) {
           <a href={intro} className="flex h-12 items-center rounded-xl px-4 text-[16px] font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">三分钟介绍</a>
         </div>
       </div>
+      {/* 往下翻的提示 */}
+      <a href="#labs" aria-label="往下翻，看各学科的实验室" className="scroll-cue absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-[12.5px] text-white/55 hover:text-white">
+        <span>往下翻</span>
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </a>
     </section>
   )
 }
