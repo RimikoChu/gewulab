@@ -29,6 +29,12 @@ function Cover({ lab }: { lab: Lab }) {
 /** 场景图：拍不到或者加载不出来就退回线稿 */
 function Shot({ lab, className }: { lab: Lab; className?: string }) {
   const [bad, setBad] = useState(false)
+  // 还没做的、也没有线稿的：卡面上写名字和“规划中”
+  if (!lab.href && !ART[lab.id]) return (
+    <div className={cn('flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--s-bg)_0_1px,transparent_1px_12px)] bg-(--s-tile) p-5 text-center', className)}>
+      <div><p className="text-[22px] leading-tight font-bold tracking-tight text-(--s-fg)/85">{lab.name}</p><p className="mt-1.5 text-[12.5px] text-(--s-fg)/55">规划中</p></div>
+    </div>
+  )
   if (!lab.href || bad) return <div className={cn('flex items-center bg-(--s-tile)', className)}><Cover lab={lab} /></div>
   return <img src={shotUrl(lab.id)} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} className={cn('block bg-[#14181d] object-cover', className)} />
 }
@@ -109,6 +115,16 @@ function useCols(sm: number, lg: number) {
 /** 详情插在哪一格后面（被点的那一行的最后一格），小三角指在第几列的正中 */
 const slot = (i: number, len: number, cols: number) => ({ after: Math.min(len - 1, Math.floor(i / cols) * cols + cols - 1), at: ((i % cols) + 0.5) / cols })
 
+/** 每个学科一句话，写在这一屏的大标题下面 */
+const LINE: Record<SubjectKey, string> = {
+  phys: '受力和运动、声光热电，一直到原子核',
+  chem: '空气、水、金属，再到反应原理和化工生产',
+  bio: '细胞和植物，人体怎样调节，基因怎样遗传',
+  geo: '地球怎样转，大气和水怎样流，地表怎样变',
+  math: '图形和函数，从勾股定理到导数和统计',
+  multi: '一件真实的事，要用到几门课才讲得清',
+}
+
 /** 今天是第几天：陈列架上谁排在前面按天轮换，谁都轮得到 */
 const TODAY = Math.floor(Date.now() / 86400000)
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4'
@@ -124,7 +140,7 @@ function Shelf({ labs, open, onPick }: { labs: Lab[]; open: string | null; onPic
   return (
     <div className="relative">
       <div ref={ref} onScroll={check} className="shelf -mx-4 flex snap-x gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 sm:-mx-10 sm:scroll-px-10 sm:px-10">
-        {labs.map(l => <Card key={l.id} lab={l} open={open === l.id} dim={!!open && labs.some(x => x.id === open) && open !== l.id} onPick={() => onPick(l.id)} className="w-[72vw] flex-none snap-start sm:w-[300px]" />)}
+        {labs.map(l => <Card key={l.id} lab={l} open={open === l.id} dim={!!open && labs.some(x => x.id === open) && open !== l.id} onPick={() => onPick(l.id)} className="w-[70vw] flex-none snap-start sm:w-[264px]" />)}
       </div>
       {edge.l && <button type="button" aria-label="往前翻" onClick={() => go(-1)} className={cn(arrow, '-left-5')}><ChevronLeft className="size-5" /></button>}
       {edge.r && <button type="button" aria-label="往后翻" onClick={() => go(1)} className={cn(arrow, '-right-5')}><ChevronRight className="size-5" /></button>}
@@ -140,7 +156,7 @@ export function LabMap({ labs, subject, full = false }: { labs: Lab[]; subject: 
   const pick = (id: string) => setOpen(o => (o === id ? null : id))
   const cols = useCols(3, 4)
   return (
-    <div className="mt-8 flex flex-col gap-12">
+    <div>
       {keys.map((k, ki) => {
         const all = labs.filter(l => l.s === k), live = all.filter(l => l.href), todo = all.filter(l => !l.href), sel = all.find(l => l.id === open)
         if (all.length === 0) return null
@@ -149,18 +165,40 @@ export function LabMap({ labs, subject, full = false }: { labs: Lab[]; subject: 
         const turn = [...live.slice(r), ...live.slice(0, r)]
         const gi = grid ? [...live, ...todo].findIndex(l => l.id === open) : -1
         const gs = gi >= 0 ? slot(gi, live.length + todo.length, cols) : null
+        const lead = grid ? null : turn[0]
+        const head = (big: boolean) => (<>
+          <p className="max-w-[26em] text-[15px] leading-relaxed text-(--s-fg)/70 sm:text-[17px]">{LINE[k]}</p>
+          <h2 className={cn('mt-2 leading-[0.95] font-bold tracking-tight text-(--s-fg)', big ? 'text-[56px] sm:text-[88px]' : 'text-[44px] sm:text-[60px]')}>{SUBJECTS[k]}</h2>
+          <p className="mt-3 text-[15px] text-(--s-fg)/70">{live.length > 0 ? `${live.length} 间实验室` : ''}{todo.length > 0 && `${live.length > 0 ? '，' : ''}${todo.length} 间在规划`}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14.5px]">
+            {subject === 'all' && !full && live.length > cols && (
+              <button type="button" aria-expanded={grid} onClick={() => { setOpen(null); setMore(m => (m.includes(k) ? m.filter(x => x !== k) : [...m, k])) }}
+                className="flex h-10 items-center rounded-lg border border-(--s-mid)/40 bg-background/70 px-4 font-medium text-(--s-fg) hover:bg-background">
+                {grid ? '收起' : `看全部 ${live.length} 间`}
+              </button>
+            )}
+            {live.some(l => hasOffline(l)) && <a href={offlineUrl(k)} className="text-(--s-fg)/70 underline-offset-4 hover:text-(--s-fg) hover:underline">下载这一科的离线包</a>}
+          </div>
+        </>)
         return (
-          <section key={k} style={subjectVars(k)}>
-            <div className="mb-4 flex items-end gap-3">
-              <h2 className="text-[30px] leading-none font-bold tracking-tight text-(--s-fg)">{SUBJECTS[k]}</h2>
-              <p className="pb-0.5 text-[14px] text-muted-foreground">{live.length} 间实验室{todo.length > 0 && `，${todo.length} 间在规划`}</p>
-              {subject === 'all' && !full && live.length > cols && (
-                <button type="button" aria-expanded={grid} onClick={() => { setOpen(null); setMore(m => (m.includes(k) ? m.filter(x => x !== k) : [...m, k])) }}
-                  className="ml-auto rounded-md px-2 pb-0.5 text-[14px] font-medium text-(--s-fg) underline-offset-4 hover:underline">
-                  {grid ? '收起' : `看全部 ${live.length} 间`}
-                </button>
-              )}
-            </div>
+          <section key={k} id={`s-${k}`} data-page={SUBJECTS[k]} style={subjectVars(k)} className="snap-page flex min-h-[calc(100svh-var(--barh))] flex-col justify-center bg-(--s-tile) py-12">
+           <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-10">
+            {lead
+              ? <div className={cn('grid items-center gap-x-12 gap-y-6', ki % 2 === 1 ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]' : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)]')}>
+                  <div className={cn(ki % 2 === 1 && 'lg:order-last')}>{head(true)}</div>
+                  {/* 这一科今天主推的一间：大图，点了直接进 */}
+                  <a href={lead.href} className="group relative block overflow-hidden rounded-2xl shadow-[0_18px_50px_rgb(15_15_15/0.18)]">
+                    <Shot lab={lead} className="aspect-[16/9] w-full transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 bg-[linear-gradient(transparent,rgb(0_0_0/0.72))] px-6 pt-16 pb-5 text-white">
+                      <div className="min-w-0">
+                        <h3 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[28px]">{lead.name}</h3>
+                        <p className="mt-1 text-[15px] text-white/80">{lead.hook}</p>
+                      </div>
+                      <span className="ml-auto flex h-10 flex-none items-center rounded-lg bg-white px-4 text-[14.5px] font-semibold text-[#0a0c0f]">进入实验</span>
+                    </div>
+                  </a>
+                </div>
+              : <div className="mb-8">{head(false)}</div>}
             {grid
               ? <div className={GRID}>
                   {[...live, ...todo].map((l, i) => (<Fragment key={l.id}>
@@ -168,10 +206,11 @@ export function LabMap({ labs, subject, full = false }: { labs: Lab[]; subject: 
                     {gs && gs.after === i && sel && <Detail lab={sel} at={gs.at} onClose={() => setOpen(null)} />}
                   </Fragment>))}
                 </div>
-              : <>
-                  <Shelf labs={turn} open={open} onPick={pick} />
+              : <div className="mt-8">
+                  <Shelf labs={turn.slice(1)} open={open} onPick={pick} />
                   {sel && <div className="mt-3"><Detail lab={sel} onClose={() => setOpen(null)} /></div>}
-                </>}
+                </div>}
+           </div>
           </section>
         )
       })}

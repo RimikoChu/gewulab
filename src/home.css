@@ -31,6 +31,17 @@
 .rise { opacity: 0; transform: translateY(18px); animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
+/* 一屏一屏地翻：滚轮往下一下就到下一屏；某一屏比屏幕高（展开了全部）时，在这一屏里照常滚 */
+:root { --barh: 52px; }
+html.snap-home { scroll-snap-type: y mandatory; }
+.snap-page { scroll-snap-align: start; scroll-margin-top: var(--barh); }
+#top.snap-page { scroll-margin-top: 0; }
+@media (max-width: 767px) { html.snap-home { scroll-snap-type: none; } }
+
+/* 开头那一屏底下“往下翻”的提示，轻轻上下动 */
+.scroll-cue { animation: cue 2.2s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
 /* 陈列架：横着翻的一排 */
 .shelf { scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
@@ -39,6 +50,8 @@
   .wall-row { animation: none; }
   .rise { animation: none; opacity: 1; transform: none; }
   .wall-tile { transition: none; }
+  .scroll-cue { animation: none; }
+  html.snap-home { scroll-behavior: auto; }
 }
 
 /* 手机上墙就在字的后面，压暗一些，字才看得清 */
