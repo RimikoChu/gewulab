@@ -34,6 +34,7 @@
   --bio-bg: #dbeddb;  --bio-fg: #1c3829;  --bio-mid: #448361;  --bio-tile: #f2f7f2;
   --geo-bg: #fdecc8;  --geo-fg: #402c1b;  --geo-mid: #cb912f;  --geo-tile: #fcf8ec;
   --math-bg: #d3e5ef; --math-fg: #183347; --math-mid: #337ea9; --math-tile: #f0f5f8;
+  --multi-bg: #f5dfe6; --multi-fg: #4c1f2f; --multi-mid: #c14c78; --multi-tile: #fbf3f6;
 }
 
 @theme inline {
