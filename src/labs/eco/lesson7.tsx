@@ -78,7 +78,7 @@ export default function Lesson7() {
   useEffect(() => {
     if (!running) return
     let raf = 0, last = performance.now()
-    const f = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; setYear(y => Math.min(YEARS, y + dt / 0.7)); raf = requestAnimationFrame(f) }
+    const f = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; setYear(y => Math.min(YEARS, y + dt / 0.7)); raf = requestAnimationFrame(f) }
     raf = requestAnimationFrame(f)
     return () => cancelAnimationFrame(raf)
   }, [running])

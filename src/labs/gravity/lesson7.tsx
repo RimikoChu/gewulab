@@ -31,7 +31,7 @@ export default function Lesson7() {
   useEffect(() => {
     let raf = 0, last = performance.now(), t0 = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const L = live.current
       if (L.phase === 'launch') {
         const t = (now - t0) / 1000

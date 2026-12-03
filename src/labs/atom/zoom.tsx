@@ -21,7 +21,7 @@ export function useZoom(target: number) {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = target - cur.current, v = Math.max(0.45, Math.min(3.2, Math.abs(d) * 1.7))
       cur.current = Math.abs(d) <= v * dt ? target : cur.current + Math.sign(d) * v * dt
       setZ(cur.current)

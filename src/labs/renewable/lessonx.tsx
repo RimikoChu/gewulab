@@ -37,7 +37,7 @@ export default function LessonX() {
   const [t, setT] = useState(12)
   const raf = useRef(0)
   // 水库一天里循环走：12 秒走完 24 小时
-  useEffect(() => { let last = performance.now(); const f2 = (now: number) => { setT(v => (v + (now - last) / 1000 * 24 / DAY_S) % 24); last = now; raf.current = requestAnimationFrame(f2) }; raf.current = requestAnimationFrame(f2); return () => cancelAnimationFrame(raf.current) }, [])
+  useEffect(() => { let last = performance.now(); const f2 = (now: number) => { setT(v => (v + Math.max(0, now - last) / 1000 * 24 / DAY_S) % 24); last = now; raf.current = requestAnimationFrame(f2) }; raf.current = requestAnimationFrame(f2); return () => cancelAnimationFrame(raf.current) }, [])
   const feedRaf = useRef(0)
   useEffect(() => () => cancelAnimationFrame(feedRaf.current), [])
   const resetAll = () => { cancelAnimationFrame(feedRaf.current); setTopic('hydro'); setShift(false); setBat(false); setRows([]); setH2(0); setFeedK(0); T.reset() }

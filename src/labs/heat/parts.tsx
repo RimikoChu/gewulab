@@ -13,7 +13,7 @@ export function useRun(on: boolean, speed: number, max: number) {
     if (!on) return
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       cur.current = Math.min(max, cur.current + dt * speed); setT(cur.current)
       if (cur.current < max) raf = requestAnimationFrame(frame)
     }
@@ -30,7 +30,7 @@ export function useReading(target: number, tau: number, start: number) {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const next = follow(cur.current, live.current.target, dt, live.current.tau)
       if (Math.abs(next - cur.current) > 1e-4) { cur.current = next; setT(next) }
       raf = requestAnimationFrame(frame)

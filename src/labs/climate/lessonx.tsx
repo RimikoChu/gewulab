@@ -41,7 +41,7 @@ export default function LessonX() {
     setAt(at + 1)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       sRef.current = Math.min(to, sRef.current + dt * 170); setS(sRef.current)
       if (sRef.current < to) raf.current = requestAnimationFrame(f); else T.check(id => id === k)
     }
@@ -50,7 +50,7 @@ export default function LessonX() {
   // 换季节：雪线慢慢移到新的高度
   useEffect(() => {
     const goal = snowLine(season === '7' ? JULY : APRIL); let last = performance.now(), id = 0
-    const f = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; setSnow(v => { const n = v + Math.sign(goal - v) * Math.min(Math.abs(goal - v), dt * 900); if (n !== goal) id = requestAnimationFrame(f); else if (season === '4') T.check(x => x === 'snow'); return n }) }
+    const f = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; setSnow(v => { const n = v + Math.sign(goal - v) * Math.min(Math.abs(goal - v), dt * 900); if (n !== goal) id = requestAnimationFrame(f); else if (season === '4') T.check(x => x === 'snow'); return n }) }
     id = requestAnimationFrame(f); return () => cancelAnimationFrame(id)
   }, [season])   // eslint-disable-line react-hooks/exhaustive-deps
   const resetAll = () => { cancelAnimationFrame(raf.current); sRef.current = 0; setS(0); setAt(0); setSeason('7'); T.reset() }

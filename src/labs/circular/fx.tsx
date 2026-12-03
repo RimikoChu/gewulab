@@ -15,7 +15,7 @@ export function useSim<T>(init: () => T, step: (s: T, dt: number) => void) {
   const [, bump] = useReducer((x: number) => x + 1, 0)
   useEffect(() => {
     let raf = 0, last = performance.now()
-    const frame = (now: number) => { const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; fn.current(ref.current!, dt); bump(); raf = requestAnimationFrame(frame) }
+    const frame = (now: number) => { const dt = Math.max(0, Math.min(1 / 30, Math.max(0, now - last) / 1000)); last = now; fn.current(ref.current!, dt); bump(); raf = requestAnimationFrame(frame) }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
   }, [])

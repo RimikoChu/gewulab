@@ -42,7 +42,7 @@ export default function LessonX() {
   useEffect(() => {
     if (!fire) return
     let raf = 0, last = performance.now()
-    const frame = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; setTemp(t => Math.min(boilAt, t + dt * 14)); raf = requestAnimationFrame(frame) }
+    const frame = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; setTemp(t => Math.min(boilAt, t + dt * 14)); raf = requestAnimationFrame(frame) }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
   }, [fire, boilAt])

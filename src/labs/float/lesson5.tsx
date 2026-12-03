@@ -46,7 +46,7 @@ export default function Lesson5() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      let dt = Math.min(0.06, (now - last) / 1000); last = now
+      let dt = Math.min(0.06, Math.max(0, now - last) / 1000); last = now
       const s = sim.current
       if (!s.held) {
         let n = { b: s.b, v: s.v, support: 0 }

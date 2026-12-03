@@ -68,7 +68,7 @@ export function useRun(sec: number, onEnd?: () => void) {
     cancelAnimationFrame(s.current.raf); s.current.to = to; setBusy(true)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const q = s.current, d = q.to - q.k
       q.k = Math.abs(d) <= dt / sec ? q.to : q.k + Math.sign(d) * dt / sec; setK(q.k)
       if (q.k !== q.to) q.raf = requestAnimationFrame(f); else { setBusy(false); cb.current?.() }
@@ -84,7 +84,7 @@ export function useFollow(to: number, tau = 0.35) {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       cur.current += (to - cur.current) * (1 - Math.exp(-dt / tau)); if (Math.abs(to - cur.current) < 1e-4) cur.current = to
       setX(cur.current); if (cur.current !== to) raf = requestAnimationFrame(f)
     }

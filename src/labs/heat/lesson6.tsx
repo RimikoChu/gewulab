@@ -35,7 +35,7 @@ export default function Lesson6() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const L = live.current
       if (L.run) cur.current += RUN_DEG * dt
       else if (cur.current < L.goal) cur.current = Math.min(L.goal, cur.current + 180 / STEP_SEC * dt)

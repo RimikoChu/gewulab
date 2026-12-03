@@ -13,7 +13,7 @@ export function useMotion(init: number) {
     setBusy(true)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = to - cur.current
       cur.current = Math.abs(d) <= speed * dt ? to : cur.current + Math.sign(d) * speed * dt
       setV(cur.current)

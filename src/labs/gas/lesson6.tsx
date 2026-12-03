@@ -42,7 +42,7 @@ export default function Lesson6() {
   useEffect(() => {
     if (!run) return
     let last = performance.now()
-    const f = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; setS(x => { const y = Math.min(1, x + dt / DUR[proc]); if (y >= 1) setRun(false); return y }); raf.current = requestAnimationFrame(f) }
+    const f = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; setS(x => { const y = Math.min(1, x + dt / DUR[proc]); if (y >= 1) setRun(false); return y }); raf.current = requestAnimationFrame(f) }
     raf.current = requestAnimationFrame(f); return () => cancelAnimationFrame(raf.current)
   }, [run, proc])
   const st = processAt(proc, s), end = P[proc], done = s >= 1, dup = rows.includes(proc)

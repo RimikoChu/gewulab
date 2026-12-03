@@ -46,7 +46,7 @@ export function useRun(rate: number, max: number) {
     cancelAnimationFrame(raf.current); cur.current = 0; setV(0); setOn(true)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now
+      const dt = Math.max(0, Math.min(0.05, Math.max(0, now - last) / 1000)); last = now
       cur.current = Math.min(max, cur.current + rate * dt); setV(cur.current)
       if (cur.current < max) raf.current = requestAnimationFrame(f); else setOn(false)
     }

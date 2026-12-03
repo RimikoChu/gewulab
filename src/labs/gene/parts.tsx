@@ -210,7 +210,7 @@ export function useRun(to: number, sec: number) {
     let raf = 0, last = performance.now(), cur = x
     if (cur === to) return
     const frame = (now: number) => {
-      const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now
+      const dt = Math.max(0, Math.min(1 / 30, Math.max(0, now - last) / 1000)); last = now
       const d = to - cur, step = dt / sec
       cur = Math.abs(d) <= step ? to : cur + Math.sign(d) * step
       setX(cur)

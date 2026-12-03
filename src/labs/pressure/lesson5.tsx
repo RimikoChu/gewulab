@@ -26,7 +26,7 @@ export default function Lesson5() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const cur = ref.current, goal = lockGoal(cur), d = goal - cur.c
       if (Math.abs(d) > 1e-4) { const c = Math.abs(d) <= LOCK.rate * dt ? goal : cur.c + Math.sign(d) * LOCK.rate * dt; ref.current = { ...cur, c }; setS(ref.current) }
       raf = requestAnimationFrame(frame)

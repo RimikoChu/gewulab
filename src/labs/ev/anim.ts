@@ -19,7 +19,7 @@ export function useSim<T>(init: T, step: (dt: number, s: T) => T, on = true) {
     if (!on) return
     let raf = 0, last = performance.now(), shown = 0
     const frame = (now: number) => {
-      const dt = Math.min(1 / 30, (now - last) / 1000); last = now
+      const dt = Math.min(1 / 30, Math.max(0, now - last) / 1000); last = now
       live.current = f.current(dt, live.current)
       if (now - shown > 80) { shown = now; setValue(live.current) }
       raf = requestAnimationFrame(frame)
