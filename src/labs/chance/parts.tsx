@@ -45,7 +45,7 @@ export function useRun(sec: number, onEnd?: () => void) {
     cancelAnimationFrame(s.current.raf); s.current.k = 0; setK(0); setBusy(true)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       s.current.k = Math.min(1, s.current.k + dt / sec); setK(s.current.k)
       if (s.current.k < 1) s.current.raf = requestAnimationFrame(f); else { setBusy(false); cb.current?.() }
     }
@@ -68,7 +68,7 @@ export function useTally(slow: number, per: number, fast: number, onEnd?: (n: nu
     let last = performance.now(), t = 0
     const fastFrom = slowTo, fastDur = to > slowTo ? fast : 0, slowDur = (slowTo - from) * per
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; t += dt
       let x: number, kk = 0
       if (t < slowDur) { x = from + Math.floor(t / per); kk = (t / per) % 1 }
       else if (t < slowDur + fastDur) { const q = (t - slowDur) / fastDur; x = Math.floor(fastFrom + (to - fastFrom) * (1 - Math.pow(1 - q, 2))) }

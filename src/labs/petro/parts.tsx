@@ -22,7 +22,7 @@ export function useRun(sec: number, onEnd?: () => void) {
     cancelAnimationFrame(s.current.raf); s.current.k = 0; setK(0); setBusy(true)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       s.current.k = Math.min(1, s.current.k + dt / sec); setK(s.current.k)
       if (s.current.k < 1) s.current.raf = requestAnimationFrame(f); else { setBusy(false); cb.current?.() }
     }

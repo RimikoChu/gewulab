@@ -12,7 +12,7 @@ export function useRun(duration: number, rate = 1) {
   const start = useCallback(() => {
     stop(); let cur = 0, last = performance.now(); setT(0); setRunning(true)
     const frame = (now: number) => {
-      cur = Math.min(dur.current, cur + Math.min(0.05, (now - last) / 1000) * rt.current); last = now; setT(cur)
+      cur = Math.min(dur.current, cur + Math.min(0.05, Math.max(0, now - last) / 1000) * rt.current); last = now; setT(cur)
       if (cur >= dur.current) { raf.current = 0; setRunning(false); return }
       raf.current = requestAnimationFrame(frame)
     }

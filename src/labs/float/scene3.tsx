@@ -29,7 +29,7 @@ function useSlide(to: number, speed = 3.2) {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = to - cur.current
       cur.current = Math.abs(d) <= speed * dt ? to : cur.current + Math.sign(d) * speed * dt
       setX(cur.current)

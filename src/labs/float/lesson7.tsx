@@ -41,7 +41,7 @@ export default function Lesson7() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      let dt = Math.min(0.06, (now - last) / 1000); last = now
+      let dt = Math.min(0.06, Math.max(0, now - last) / 1000); last = now
       const s = sim.current; let n = { alt: s.alt, v: s.v }
       for (; dt > 1e-6; dt -= 0.02) n = step7(n.alt, n.v, s.net, Math.min(0.02, dt))
       if (Math.abs(n.alt - s.alt) > 1e-4 || Math.abs(n.v - s.v) > 1e-4) { Object.assign(s, n); setFly(n) }

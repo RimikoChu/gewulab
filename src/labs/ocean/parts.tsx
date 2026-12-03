@@ -49,7 +49,7 @@ export function useRun(rate: number) {
     cancelAnimationFrame(raf.current); cur.current = from; setV(from); setOn(true)
     let last = performance.now(); const dir = Math.sign(to - from) || 1
     const f = (now: number) => {
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now
+      const dt = Math.max(0, Math.min(0.05, Math.max(0, now - last) / 1000)); last = now
       cur.current += dir * rate * dt
       if ((dir > 0 && cur.current >= to) || (dir < 0 && cur.current <= to)) { cur.current = to; setV(to); setOn(false); done?.(); return }
       setV(cur.current); raf.current = requestAnimationFrame(f)

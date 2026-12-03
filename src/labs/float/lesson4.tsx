@@ -45,7 +45,7 @@ export default function Lesson4() {
   const tick = useCallback(() => {
     let last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const s = stRef.current, d = goal.current - s.drop
       let next: Lesson4State | null = null
       if (Math.abs(d) > 1e-4) next = advance({ ...s, drop: Math.abs(d) <= SPEED * dt ? goal.current : s.drop + Math.sign(d) * SPEED * dt })

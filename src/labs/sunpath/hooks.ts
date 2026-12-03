@@ -15,7 +15,7 @@ export function useDays(start: number, perSec = 70) {
     cancelAnimationFrame(raf.current)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = goal.current - cur.current
       cur.current = Math.abs(d) <= perSec * dt ? goal.current : cur.current + Math.sign(d) * perSec * dt
       setN(cur.current)
@@ -43,7 +43,7 @@ export function useTween(start: number, perSec: number) {
     cancelAnimationFrame(raf.current)
     let last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = goal.current - cur.current
       cur.current = Math.abs(d) <= speed * dt ? goal.current : cur.current + Math.sign(d) * speed * dt
       setV(cur.current)

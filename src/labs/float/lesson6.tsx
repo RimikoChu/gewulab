@@ -34,7 +34,7 @@ export default function Lesson6() {
   const raf = useRef(0)
   const dropPlate = () => {
     cancelAnimationFrame(raf.current); let p = 0, last = performance.now()
-    const frame = (now: number) => { p = Math.min(1, p + (now - last) / 3200); last = now; setSink(p); if (p < 1) raf.current = requestAnimationFrame(frame) }
+    const frame = (now: number) => { p = Math.min(1, p + Math.max(0, now - last) / 3200); last = now; setSink(p); if (p < 1) raf.current = requestAnimationFrame(frame) }
     raf.current = requestAnimationFrame(frame)
   }
   useEffect(() => () => cancelAnimationFrame(raf.current), [])

@@ -31,7 +31,7 @@ export default function Lesson5() {
   useEffect(() => {
     let last = performance.now(), lastMode: null | 'in' | 'out' = null
     const f = (now: number) => {
-      const S = sim.current, dt = Math.min(0.05, (now - last) / 1000); last = now
+      const S = sim.current, dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const V0 = lungVolume(S.k)
       if (S.mode) {
         S.t += dt

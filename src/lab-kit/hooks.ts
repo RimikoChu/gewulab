@@ -8,7 +8,7 @@ export function useSlide(to: number, speed: number) {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = to - cur.current
       cur.current = Math.abs(d) <= speed * dt ? to : cur.current + Math.sign(d) * speed * dt
       setX(cur.current)
@@ -36,7 +36,7 @@ export function useCrane(max: number, speed = SPEED) {
   const tick = useCallback(() => {
     let last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = goal.current - dropRef.current
       if (Math.abs(d) > 1e-4) {
         const n = Math.abs(d) <= speed * dt ? goal.current : dropRef.current + Math.sign(d) * speed * dt

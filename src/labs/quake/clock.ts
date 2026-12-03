@@ -8,7 +8,7 @@ export function useClock(run: boolean, rate: number | ((t: number) => number), e
     if (!run) { cur.current = 0; setT(0); return }
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const r = rateRef.current, k = typeof r === 'number' ? r : r(cur.current)
       cur.current = Math.min(end, cur.current + dt * k); setT(cur.current)
       if (cur.current < end) raf = requestAnimationFrame(frame)

@@ -53,7 +53,7 @@ export default function Lesson7() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000) * GH_FAST; last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000) * GH_FAST; last = now
       const s = st.current
       s.c = s.closed ? greenhouseStep(s.c, !s.night, s.feed, dt) : s.c + (AIR_PPM - s.c) * Math.min(1, dt * 0.8)
       setC(s.c); raf = requestAnimationFrame(f)

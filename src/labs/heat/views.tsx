@@ -15,7 +15,7 @@ export function MolView({ speed, ink = 0, label }: { speed: number; ink?: number
     const p = Array.from({ length: N }, (_, i) => ({ x: rnd() * W, y: rnd() * H, vx: rnd() - 0.5, vy: rnd() - 0.5, red: i < 8 }))
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const v = live.current.speed * 95
       g.fillStyle = BG; g.fillRect(0, 0, W, H)
       for (const q of p) {

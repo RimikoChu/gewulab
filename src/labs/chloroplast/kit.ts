@@ -35,7 +35,7 @@ export function useTween(to: number, speed: number, jump = false) {
     if (jump) { ref.current = to; setAt(to); return }
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       const d = to - ref.current
       ref.current = Math.abs(d) <= speed * dt ? to : ref.current + Math.sign(d) * speed * dt
       if (ref.current !== to) raf = requestAnimationFrame(frame); else setAt(to)

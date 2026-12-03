@@ -14,7 +14,7 @@ export function useRun(duration: number, rate = 1) {
     // rAF 给的时间戳是这一帧开始的时刻，可能比按下时取的 performance.now() 还早：第一帧的间隔会是负的，要截成 0，
     // 不然 t 会变成负数，按 t 取的那一步就取不到
     const frame = (now: number) => {
-      cur = Math.min(dur.current, cur + Math.max(0, Math.min(0.05, (now - last) / 1000)) * rt.current); last = now; setT(cur)
+      cur = Math.min(dur.current, cur + Math.max(0, Math.min(0.05, Math.max(0, now - last) / 1000)) * rt.current); last = now; setT(cur)
       if (cur >= dur.current) { raf.current = 0; setRunning(false); return }
       raf.current = requestAnimationFrame(frame)
     }

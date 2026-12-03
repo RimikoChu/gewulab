@@ -7,7 +7,7 @@ export function useYears(years: number, sec: number) {
   useEffect(() => {
     if (!running) return
     let raf = 0, last = performance.now()
-    const f = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; setT(v => Math.min(years, v + dt / sec)); raf = requestAnimationFrame(f) }
+    const f = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; setT(v => Math.min(years, v + dt / sec)); raf = requestAnimationFrame(f) }
     raf = requestAnimationFrame(f)
     return () => cancelAnimationFrame(raf)
   }, [running, years, sec])

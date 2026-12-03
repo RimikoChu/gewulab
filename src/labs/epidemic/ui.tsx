@@ -45,7 +45,7 @@ export function useRun(onEnd?: (v: number) => void) {
     if (goal === null) return
     let raf = 0, last = performance.now()
     const f = (now: number) => {
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now   // 第一帧的时间戳可能比 last 早，不能往回走
+      const dt = Math.max(0, Math.min(0.05, Math.max(0, now - last) / 1000)); last = now   // 第一帧的时间戳可能比 last 早，不能往回走
       const d = goal - cur.current, s = speed.current * dt
       cur.current = Math.abs(d) <= s ? goal : cur.current + Math.sign(d) * s
       setV(cur.current)

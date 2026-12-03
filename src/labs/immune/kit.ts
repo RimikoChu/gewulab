@@ -31,7 +31,7 @@ export function useStory() {
     if (!busy) return
     let raf = 0, last = performance.now(), shown = 0
     const frame = (t: number) => {
-      const dt = Math.min(0.05, (t - last) / 1000); last = t
+      const dt = Math.min(0.05, Math.max(0, t - last) / 1000); last = t
       ref.current = Math.min(goal.current, ref.current + dt * rate.current)
       if (t - shown > 80) { shown = t; setNow(ref.current) }
       if (ref.current >= goal.current) { setNow(ref.current); setBusy(false); return }

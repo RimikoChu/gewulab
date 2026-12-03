@@ -22,7 +22,7 @@ export function useRunner(start: number) {
   useEffect(() => {
     let raf = 0, last = performance.now(), acc = 0
     const f = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now
       if (rate.current) {
         const n = v.current + rate.current * dt
         if (goal.current !== null && (n - goal.current) * Math.sign(rate.current) >= 0) { v.current = goal.current; rate.current = 0; goal.current = null; setShown(v.current) }

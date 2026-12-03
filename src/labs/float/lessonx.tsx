@@ -43,7 +43,7 @@ export default function LessonX() {
   useEffect(() => {
     let raf = 0, last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(0.06, (now - last) / 1000); last = now
+      const dt = Math.min(0.06, Math.max(0, now - last) / 1000); last = now
       const s = S.current, L = live.current; let dirty = false
       if (s.melting && s.melt < 1) { s.melt = Math.min(1, s.melt + dt / 5); dirty = true }
       const goal = salvage(L.bags, L.rho).up ? LIFTED : FLOOR

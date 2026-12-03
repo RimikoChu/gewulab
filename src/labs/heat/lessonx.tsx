@@ -32,7 +32,7 @@ export default function LessonX() {
   const T = useTasks('gewu:heat:x', TASKS)
   useEffect(() => {
     let raf = 0, last = performance.now()
-    const frame = (now: number) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (live.current) { cur.current += DEG * dt; setAngle(cur.current) } raf = requestAnimationFrame(frame) }
+    const frame = (now: number) => { const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; if (live.current) { cur.current += DEG * dt; setAngle(cur.current) } raf = requestAnimationFrame(frame) }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
   }, [])
