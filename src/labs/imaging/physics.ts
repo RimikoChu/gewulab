@@ -243,14 +243,15 @@ export const effectiveHalfLife = (Tp: number, Tb: number) => 1 / (1 / Tp + 1 / T
 export const activity = (tr: Tracer, hours: number, out = false) => A0 * remain(hours, out ? effectiveHalfLife(TRACERS[tr].T, T_BIO) : TRACERS[tr].T)
 
 // ---------- 第 7 课：剂量 ----------
-export const BACKGROUND = 2.4                                  // 天然本底 mSv/年（约）
+export const BACKGROUND = 3                                    // 天然本底 mSv/年（约），联合国原子辐射效应科学委员会 2026 年公布；较早的资料写 2.4
 export type Exam = 'chest' | 'headct' | 'chestct' | 'us'
+/** 成人一次检查的有效剂量：联合国原子辐射效应科学委员会 2020/2021 年报告附件 A 表 B7、B13 的平均值（0.08、1.9、6.4），CT 取整 */
 export const EXAMS: { id: Exam; name: string; dose: number; note: string }[] = [
-  { id: 'chest', name: '胸片', dose: 0.05, note: 'X 射线' }, { id: 'headct', name: '头部 CT', dose: 2, note: 'X 射线' },
+  { id: 'chest', name: '胸片', dose: 0.08, note: 'X 射线' }, { id: 'headct', name: '头部 CT', dose: 2, note: 'X 射线' },
   { id: 'chestct', name: '胸部 CT', dose: 6, note: 'X 射线' }, { id: 'us', name: 'B 超', dose: 0, note: '超声是机械波' },
 ]
 export const bgDays = (mSv: number) => mSv / BACKGROUND * 365
-export const bgText = (mSv: number) => { if (mSv === 0) return '没有电离辐射'; const d = bgDays(mSv); return d < 100 ? `约 ${Math.round(d)} 天的本底` : d < 365 ? `约 ${Math.round(d / 100) * 100} 天的本底` : `约 ${(d / 365).toFixed(1)} 年的本底` }
+export const bgText = (mSv: number) => { if (mSv === 0) return '没有电离辐射'; const d = bgDays(mSv); return d < 100 ? `约 ${Math.round(d)} 天的本底` : d < 365 ? `约 ${Math.round(d / 365 * 12)} 个月的本底` : `约 ${+(d / 365).toFixed(1)} 年的本底` }
 export const RULER: [number, number] = [0.01, 10]
 /** 在对数尺上的位置：0 到 1 */
 export const rulerAt = (mSv: number) => Math.log10(mSv / RULER[0]) / Math.log10(RULER[1] / RULER[0])

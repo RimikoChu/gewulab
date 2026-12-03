@@ -19,7 +19,7 @@ const RL = 18.6, RY0 = 10.2, Z1 = BACK + 4.2, ruleX = (mSv: number) => mSv ? -RL
 const PW = 2.78, PH = 1.95, PD = 1.9, LOW: V3 = [-0.8, 4.3, BACK + 9.4], STEP = 4.5
 const plateTex = (name: string, big: string, ion: boolean) => canvasTex(570, 400, g => {
   g.fillStyle = ion ? '#f0bf2e' : '#8d9ba1'; g.fillRect(0, 0, 570, 400); g.fillStyle = '#f7f9f7'; g.beginPath(); g.roundRect(20, 20, 530, 360, 20); g.fill()
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#14252d'; g.font = `700 124px ${FONT}`; g.fillText(name, 285, 124); g.fillStyle = '#17616e'; g.font = `700 ${big.length > 8 ? 100 : 112}px ${FONT}`; g.fillText(big, 285, 280)
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#14252d'; g.font = `700 124px ${FONT}`; g.fillText(name, 285, 124); g.fillStyle = '#17616e'; g.font = `700 ${big.length > 8 ? 84 : 112}px ${FONT}`; g.fillText(big, 285, 280)
 })
 /** 四个小模型：胸片机、人头模型、CT 机、B 超探头 */
 function Mini({ id }: { id: Exam }) {
@@ -66,7 +66,7 @@ function DoseWall({ hung, sel, onSel }: { hung: number; sel: Exam | null; onSel:
     const bg = canvasTex(760, 300, g => { g.fillStyle = '#2f7a56'; g.fillRect(0, 0, 760, 300); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = `700 104px ${FONT}`; g.fillText('天然本底 1 年', 380, 100); g.font = `700 90px ${FONT}`; g.fillStyle = '#c9f0d8'; g.fillText(`约 ${BACKGROUND} mSv`, 380, 216) })
     return { scale, zero, head, bg, L, oak: wood([4, 1], '#b98d5f') }
   }, [])
-  const gap = hung >= 3, a = ruleX(0.05), b = ruleX(6), y = RY0 + PH + 3.35, cx = -0.85, W = 23.4, TILT = -0.62
+  const gap = hung >= 3, a = ruleX(0.08), b = ruleX(6), y = RY0 + PH + 3.35, cx = -0.85, W = 23.4, TILT = -0.62
   return <group>
     {/* 墙上的标题牌 */}
     <group position={[-5.2, 18.3, BACK + 0.35]}><RoundedBox args={[11.8, 1.9, 0.3]} radius={0.1} castShadow><meshStandardMaterial color="#17414d" roughness={0.6} /></RoundedBox><mesh position-z={0.16}><planeGeometry args={[11.4, 1.65]} /><meshStandardMaterial map={m.head} roughness={0.6} /></mesh></group>
@@ -76,7 +76,7 @@ function DoseWall({ hung, sel, onSel }: { hung: number; sel: Exam | null; onSel:
       <RoundedBox args={[m.L + 0.12, 1.5, 0.2]} radius={0.05} castShadow><Metal kind="aluminum" rough={0.45} env={0.8} /></RoundedBox><mesh position-z={0.11}><planeGeometry args={[m.L, 1.42]} /><meshStandardMaterial map={m.scale} roughness={0.45} /></mesh>
       <RoundedBox args={[1.9, 1.5, 0.2]} radius={0.05} position-x={ruleX(0)} castShadow><Metal kind="aluminum" rough={0.45} env={0.8} /></RoundedBox><mesh position={[ruleX(0), 0, 0.11]}><planeGeometry args={[1.8, 1.4]} /><meshStandardMaterial map={m.zero} roughness={0.45} /></mesh>
     </group>
-    {/* 天然本底：固定在 2.4 处，一根绿杆从尺上立起来，牌子在最高处 */}
+    {/* 天然本底：固定在 3 处，一根绿杆从尺上立起来，牌子在最高处 */}
     <group position={[ruleX(BACKGROUND), RY0, BACK + 0.9]}><Rod from={[0, 0, 0]} to={[0, 6.3, 0]} r={0.12}><meshStandardMaterial color="#2f7a56" roughness={0.5} /></Rod><RoundedBox args={[4.9, 2.0, 0.22]} radius={0.06} position={[0, 7.2, 0.1]} castShadow><meshStandardMaterial color="#1f5a3e" roughness={0.5} /></RoundedBox><mesh position={[0, 7.2, 0.22]}><planeGeometry args={[4.7, 1.86]} /><meshStandardMaterial map={m.bg} roughness={0.5} /></mesh></group>
     {EXAMS.map((e, i) => <Plate key={e.id} id={e.id} i={i} hung={hung > i} sel={sel === e.id} onSel={() => onSel(e.id)} />)}
     {/* 差多少倍 */}
@@ -171,7 +171,7 @@ export default function Scene7({ place, hung, sel, onSel, dist, shut, rate, onDi
   const stand = useMemo(() => lathe([[0, 0], [1.8, 0], [1.9, 0.1], [0.5, 0.5], [0.36, 0.8], [0.36, 6.6], [0, 6.6]] as RY[]), [])
   const n = dist === 1 ? 16 : dist === 2 ? (shut ? 1 : 4) : shut ? 0 : 1
   const L = (id: string, at: V3, children: Label['children'], o: Partial<Label> = {}): Label => ({ id, at, ax: 0.5, className: 'scene-tag -translate-y-1/2', children, ...o })
-  const labels: Label[] = place === 'wall' ? [...(hung >= 3 ? [L('gap', [x0 + (ruleX(0.05) + ruleX(6)) / 2 - 1.5, RY0 + PH + 4.0, Z1 - 1.2], '约 120 倍')] : [])] : [
+  const labels: Label[] = place === 'wall' ? [...(hung >= 3 ? [L('gap', [x0 + (ruleX(0.08) + ruleX(6)) / 2 - 1.5, RY0 + PH + 4.0, Z1 - 1.2], '七八十倍')] : [])] : [
     L('plate', [xd + atM(dist), SRC[1] + (dist > 3 ? 1.2 : 0) + 4.5, 1.6 + (dist > 3 ? 1.2 : 0)], dist > 3 && shut ? <><small>同样大的板，接到</small>很少</> : <><small>同样大的板，接到</small>{n} 条</>, { className: 'scene-tag -translate-y-full' }),
     L('src', [xd + SRC[0] - 0.6, SRC[1] - 1.9, 0.8], '射线源', { className: 'scene-name', style: { opacity: 1 } }),
     ...(s > 0.9 ? [L('lead', [xd + DX, 4.0, 3.7], <><small>铅门</small>两个半值层</>, { ax: 0.5 })] : []),
