@@ -55,9 +55,9 @@ describe('医学影像', () => {
     expect(P.effectiveHalfLife(6, 24)).toBeCloseTo(4.8, 9); expect(P.activity('tc', 24, true)).toBeCloseTo(12.5, 6); expect(P.activity('tc', 18)).toBeCloseTo(50, 9)
   })
   it('第 7 课：换成天然本底的天数；距离和屏蔽', () => {
-    expect(P.EXAMS.map(e => P.bgText(e.dose))).toEqual(['约 8 天的本底', '约 300 天的本底', '约 2.5 年的本底', '没有电离辐射'])
+    expect(P.EXAMS.map(e => P.bgText(e.dose))).toEqual(['约 10 天的本底', '约 8 个月的本底', '约 2 年的本底', '没有电离辐射'])
     expect([P.doseRate(1), P.doseRate(2), P.doseRate(4), P.doseRate(2, P.DOOR_LAYERS)]).toEqual([100, 25, 6.25, 6.25])
-    expect(P.energyRatio(P.E_PHOTON)).toBeCloseTo(4412, 0); expect(P.rulerAt(0.1)).toBeCloseTo(1 / 3, 9); expect(6 / 0.05).toBeCloseTo(120, 9)
+    expect(P.energyRatio(P.E_PHOTON)).toBeCloseTo(4412, 0); expect(P.rulerAt(0.1)).toBeCloseTo(1 / 3, 9); expect(6 / 0.08).toBeCloseTo(75, 9); expect(6.4 / 0.08).toBeCloseTo(80, 9)
   })
   it('拓展：一个电子的质量换成 0.51 MeV；1.5 T 是地磁场的三万倍', () => { expect(P.electronMeV()).toBeCloseTo(0.511, 3); expect(P.fieldRatio()).toBeCloseTo(3e4, 3) })
 })
