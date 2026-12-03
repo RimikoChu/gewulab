@@ -70,6 +70,12 @@ export function LabShell({ title, lessons, current, onLesson, stage, lesson, pan
   const [fold, setFold] = useState(false)
   useEffect(() => { if (!finale) setFold(false) }, [!!finale])   // eslint-disable-line react-hooks/exhaustive-deps
   const dock = !!finale && !fold
+  // 课次条放不下时（手机上），换课就把当前这一课滚到条的中间
+  const tabs = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const n = tabs.current, b = n?.querySelector<HTMLElement>('[aria-current=true]')
+    if (n && b) n.scrollLeft += b.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - b.offsetWidth) / 2
+  }, [current])
   const at = lessons.findIndex(l => l.key === current), next = lessons.slice(at + 1).find(l => !l.disabled)
   const hintLine = <p key={hint} className="hint-in text-center text-[14px] font-medium text-[#ffe9a8]">{hint}</p>
   return (
@@ -86,7 +92,7 @@ export function LabShell({ title, lessons, current, onLesson, stage, lesson, pan
         <a href={HOME} aria-label="回到格物实验室首页" className="flex h-10 flex-none items-center gap-2 rounded-lg px-2.5 text-[15px] font-semibold hover:bg-white/10"><ArrowLeft className="size-4" />格物实验室</a>
         {/* 这间实验室的名字：屏幕够宽才放在顶栏里，窄了让位给课次 */}
         <span className="hidden flex-none text-[14px] text-white/60 2xl:inline">{title}</span>
-        <nav className="glass flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]" aria-label="课次">
+        <nav ref={tabs} className="glass flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]" aria-label="课次">
           {lessons.map(l => (
             <button key={l.key} disabled={l.disabled} aria-current={l.key === current} onClick={() => l.key !== current && onLesson(l.key)}
               className={cn('flex h-9 flex-none items-center gap-1.5 rounded-lg px-2.5 text-[13.5px] whitespace-nowrap text-white/75',
