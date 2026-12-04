@@ -16,3 +16,19 @@ jobs:
       - run: npm run check
       # 每间实验室都要能打成一个独立的网页文件（规范 7.7）
       - run: npm run build:offline
+  # 有人在 Windows 上开发：脚本和路径要在那边也跑得通（#53）
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:offline -- float
+      # 新建一间骨架，再查一遍：骨架脚本也要能用
+      - run: npm run new-lab -- tryout 试一试
+      - run: npx tsc --noEmit
+      - run: npm run check:labs

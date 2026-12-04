@@ -2,8 +2,9 @@
 // 用法：node scripts/check-labs.mjs        （npm run check:labs）
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))   // 不能用 .pathname：Windows 上会多出一个盘符
 const read = p => readFileSync(join(root, p), 'utf8')
 const has = p => existsSync(join(root, p))
 const errors = [], warns = []

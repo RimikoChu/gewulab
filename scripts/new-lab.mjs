@@ -2,8 +2,9 @@
 // 用法：npm run new-lab -- <目录名> <中文名>      例：npm run new-lab -- lever 杠杆
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))   // 不能用 .pathname：Windows 上会多出一个盘符
 const [id, name] = process.argv.slice(2)
 if (!id || !name || !/^[a-z][a-z0-9-]*$/.test(id)) { console.log('用法：npm run new-lab -- <目录名：小写字母、数字、连字符> <中文名>'); process.exit(1) }
 if (existsSync(join(root, 'src/labs', id))) { console.log(`src/labs/${id} 已经存在`); process.exit(1) }

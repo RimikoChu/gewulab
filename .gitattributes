@@ -1,0 +1,2 @@
+# 换行统一用 LF：Windows 上签出也一样，脚本按行匹配才不会出错
+* text=auto eol=lf
