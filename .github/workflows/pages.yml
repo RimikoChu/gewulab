@@ -1,4 +1,5 @@
-# 发布站点：main 一变，就重新构建并发布到 GitHub Pages。离线包也打一遍放在站点的 offline/ 下，首页的下载链接指向那里。
+# 发布站点：main 一变，就重新构建并发布到 GitHub Pages。单间的离线包也打一遍放在站点的 offline/ 下，首页的下载链接指向那里；
+# 按学科和全部的包体积大，只放在 GitHub 的发布里（offline.yml），站点总大小不能超过 GitHub Pages 的 1 GB。
 # 站点的路径前缀写在下面的 GEWU_BASE 里：现在用免费网址 https://rimikochu.github.io/gewulab/ ，所以是 /gewulab/；以后绑了自己的域名改成 / 。
 name: 发布站点
 on:
@@ -28,8 +29,14 @@ jobs:
           GEWU_BASE: /gewulab/
           VITE_GEWU_OFFLINE: '1'
         run: npm run build
-      - name: 把离线包放进站点
-        run: mkdir -p dist/offline && cp dist-offline/*.zip dist-offline/packs.json dist/offline/
+      - name: 把单间的离线包放进站点
+        run: |
+          mkdir -p dist/offline && cp dist-offline/*.zip dist-offline/packs.json dist/offline/
+          cd dist/offline && rm -f gewulab-all.zip gewulab-phys.zip gewulab-chem.zip gewulab-bio.zip gewulab-geo.zip gewulab-math.zip gewulab-multi.zip
+      - name: 站点不能超过 1 GB
+        run: |
+          mb=$(du -sm dist | cut -f1); echo "站点 ${mb} MB"
+          if [ "$mb" -gt 950 ]; then echo "::error::站点 ${mb} MB，快到 GitHub Pages 1 GB 的上限了，发布会失败"; exit 1; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

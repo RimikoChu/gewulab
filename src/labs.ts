@@ -17,8 +17,9 @@ export interface Lab {
   issue?: number
 }
 
-/** 离线包的下载地址。正式站点上离线包和网站放在一起（构建时设 VITE_GEWU_OFFLINE），本地开发时指向 GitHub 上的发布。name 是实验室的目录名、学科的代号（phys、chem…）或 all；包由 scripts/build-offline.mjs 打出来，随 main 自动发布 */
-export const offlineUrl = (name: string) => import.meta.env.VITE_GEWU_OFFLINE ? `${import.meta.env.BASE_URL}offline/gewulab-${name}.zip` : `https://github.com/RimikoChu/gewulab/releases/download/offline/gewulab-${name}.zip`
+/** 离线包的下载地址。name 是实验室的目录名、学科的代号（phys、chem…）或 all；包由 scripts/build-offline.mjs 打出来，随 main 自动发布。
+ * 正式站点（构建时设 VITE_GEWU_OFFLINE）只放单间的包；按学科和全部的包指向 GitHub 上的发布，因为三份都放站点会超过 GitHub Pages 1 GB 的上限。本地开发时都指向发布 */
+export const offlineUrl = (name: string) => import.meta.env.VITE_GEWU_OFFLINE && name !== 'all' && !(name in SUBJECTS) ? `${import.meta.env.BASE_URL}offline/gewulab-${name}.zip` : `https://github.com/RimikoChu/gewulab/releases/download/offline/gewulab-${name}.zip`
 /** 这一间有没有离线包：能进去做、而且不是旧版的 */
 export const hasOffline = (lab: Lab) => !!lab.href && !lab.legacy
 
