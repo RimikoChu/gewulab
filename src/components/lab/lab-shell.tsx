@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Play, RotateCcw, Square } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Narration } from '@/lab-kit/narration'
+import { track } from '@/lib/stats'
 
 /** 顶栏左上角回到哪里：线上是站点首页；离线包里是包内的目录页（打包脚本设 VITE_GEWU_HOME） */
 const HOME: string = import.meta.env.VITE_GEWU_HOME || import.meta.env.BASE_URL
@@ -65,7 +66,11 @@ export function LabShell({ title, lessons, current, onLesson, stage, lesson, pan
     if (st[h]) return h
     return Object.keys(st).filter(k => h.startsWith(k)).sort((a, b) => b.length - a.length)[0]
   }
-  const toggleAuto = () => { if (auto) setAuto(false); else { onReset(); setAuto(true) } }
+  const lessonName = (k: string) => { const l = lessons.find(x => x.key === k); return l ? `${l.no} ${l.name}` : k }
+  const toggleAuto = () => { if (auto) setAuto(false); else { onReset(); setAuto(true); track('自动演示', title, lessonName(current)) } }
+  // 统计：打开了哪一课、做完了哪一课（标签带上目录名，方便和访问量对上）
+  useEffect(() => { track('打开一课', title, lessonName(current)) }, [current])   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finale) track('做完一课', title, `${lessonName(current)}${auto ? '（自动演示）' : ''}`) }, [!!finale])   // eslint-disable-line react-hooks/exhaustive-deps
   // 全部完成：结论不再弹窗盖住画面，而是换掉底部的操作条；“收起”可以回到操作条接着看
   const [fold, setFold] = useState(false)
   useEffect(() => { if (!finale) setFold(false) }, [!!finale])   // eslint-disable-line react-hooks/exhaustive-deps
