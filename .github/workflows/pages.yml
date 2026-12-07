@@ -28,6 +28,8 @@ jobs:
         env:
           GEWU_BASE: /gewulab/
           VITE_GEWU_OFFLINE: '1'
+          # 百度统计的站点 ID，存在仓库变量里（Settings → Secrets and variables → Actions → Variables）；没设就不加统计
+          GEWU_BAIDU_ID: ${{ vars.GEWU_BAIDU_ID }}
         run: npm run build
       - name: 把单间的离线包放进站点
         run: |

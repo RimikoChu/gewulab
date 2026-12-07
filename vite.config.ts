@@ -18,9 +18,21 @@ const assetBase = {
   },
 }
 
+// 网站统计（百度统计）：只有发布线上站点时设了 GEWU_BAIDU_ID（仓库变量，见 .github/workflows/pages.yml）才把统计脚本加进每个页面。
+// 本地开发、离线包、别人复刻的站点都没有这个变量，页面里就没有统计。动作统计见 src/lib/stats.ts
+const baiduId = process.env.GEWU_BAIDU_ID?.trim() || ''
+if (baiduId && !/^[0-9a-f]{32}$/.test(baiduId)) throw new Error('GEWU_BAIDU_ID 应该是 32 位十六进制，是百度统计代码里 hm.js? 后面那一串')
+const baiduStats = {
+  name: 'gewu-baidu-stats',
+  transformIndexHtml: () => baiduId ? [
+    { tag: 'script', injectTo: 'head' as const, children: 'var _hmt = _hmt || [];' },
+    { tag: 'script', injectTo: 'head' as const, attrs: { async: true, src: `https://hm.baidu.com/hm.js?${baiduId}` } },
+  ] : [],
+}
+
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), assetBase],
+  plugins: [react(), tailwindcss(), assetBase, baiduStats],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   build: { rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), ...labs } } },
 })
