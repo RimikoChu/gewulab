@@ -13,3 +13,5 @@ export const extra = (d: number) => d < 1 ? `+${Math.round(d * 1000)} m` : `+${M
 export const deg5 = (d: number) => d.toFixed(5)
 /** 平面坐标 */
 export const xy = (p: [number, number], n = 2) => `(${p[0].toFixed(n)}, ${p[1].toFixed(n)})`
+/** 场上的坐标：整数就写整数，不是整数写一位小数 */
+export const c1 = (v: number) => { const r = Math.round(v * 10) / 10; return Object.is(r, -0) ? '0' : Number.isInteger(r) ? r.toFixed(0) : r.toFixed(1) }

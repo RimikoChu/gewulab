@@ -46,6 +46,9 @@ export const fieldAt = (fx: number, fy: number, h = 0) => new THREE.Vector3(ST.f
 export const RE = 10
 export const KM = R / RE
 
+/** 反过来：世界里的一个点在场上的坐标 (fx, fy) */
+export const fieldFrom = (v: THREE.Vector3): [number, number] => [(v.x - ST.field.x) / CELL + 8, 2.5 - (v.z - ST.field.z) / CELL]
+
 export interface Want {
   /** 在太空里：画星空、太阳和照着卫星的光 */
   space?: boolean
@@ -276,7 +279,7 @@ function Station() {
       <Room />
       <group position={ST.pier}><Pier /></group>
       <Fence />
-      {[[-14, -38], [24, -40], [-20, 30], [30, 34], [-34, -20]].map(([x, z], i) => <group key={i} position={[x, 0, z]} rotation-y={i * 1.3}><Lamp /></group>)}
+      {[[-14, -38], [24, -40], [-38, 38], [30, 34], [-34, -20]].map(([x, z], i) => <group key={i} position={[x, 0, z]} rotation-y={i * 1.3}><Lamp /></group>)}
     </group>
   )
 }

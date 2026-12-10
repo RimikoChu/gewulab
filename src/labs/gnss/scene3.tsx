@@ -24,9 +24,9 @@ export function SatAt({ i, s = 1.0, glow = 0, dim = false }: { i: number; s?: nu
 /** 手机所在的地方：地面上一个亮点 */
 export const PW = W(PHONE)
 
-export const VIEW3: [number, number] = [-1.95, 0.3]
+export const VIEW3: [number, number] = [-2.55, 0.5]
 const TARGET = ST.earth.clone().add(new THREE.Vector3(-4, 5, -6))
-const SPAN: [number, number] = [40, 33]
+const SPAN: [number, number] = [50, 40]
 const NEAR = PW.clone().add(new THREE.Vector3(-1, 1.2, -0.8))
 const NEAR_SPAN: [number, number] = [26, 18]
 
