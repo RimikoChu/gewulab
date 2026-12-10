@@ -27,19 +27,33 @@ export default function Lesson6() {
   const walk = useRun()
   const T = useTasks('gewu:gnss:6', TASKS)
   const measure = () => { if (step >= 3) return; const k = step + 1; setStep(k); T.check(id => ['lon', 'lat', 'h'].indexOf(id) < k && ['lon', 'lat', 'h'].includes(id)) }
-  const goEast = () => { if (walk.busy || step < 3 || east) return; setEast(true); walk.run(2.6) }
-  const goNorth = () => { if (walk.busy || !east || north || !walk.done) return; setNorth(true); walk.run(2.6) }
+  const goEast = () => { if (walk.busy || step < 3 || east) return; setFree(null); setEast(true); walk.run(2.6) }
+  const goNorth = () => { if (walk.busy || !east || north || !walk.done) return; setFree(null); setNorth(true); walk.run(2.6) }
   useEffect(() => { if (walk.done && east && !north) T.check(id => id === 'east'); if (walk.done && north) T.check(id => id === 'north') }, [walk.done])   // eslint-disable-line react-hooks/exhaustive-deps
-  const resetAll = () => { setStep(0); setEast(false); setNorth(false); walk.reset(); T.reset() }
+  const resetAll = () => { setFree(null); setDragging(false); setStep(0); setEast(false); setNorth(false); walk.reset(); T.reset() }
 
+  // 直接拖手机：在观测墩旁 10 m 见方的范围里拖，经纬度的读数跟着跳。拖到东边 10 m 算“往东挪”，再拖到北边 10 m 算“往北挪”
+  const [free, setFree] = useState<[number, number] | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const dragTo = (de: number, dn: number) => { if (walk.busy || step < 3 || (north && walk.done && !free)) return; setFree([Math.min(10, Math.max(0, de)), Math.min(10, Math.max(0, dn))]) }
+  const dragEnd = () => {
+    setDragging(false)
+    if (!free) return
+    const [fe, fn] = free
+    // 松手：到了 10 m 就算挪到位，和按钮一样记下来；没到就留在原处，可以接着拖
+    const E = fe >= 9.5, N = fn >= 9.5
+    if (E && N) { setEast(true); setNorth(true); walk.reset(1); T.check(id => id === 'east' || id === 'north'); setFree(null) }
+    else if (E) { setEast(true); walk.reset(1); T.check(id => id === 'east'); setFree(fn < 0.5 ? null : [10, fn]) }
+  }
   const k = walk.busy ? ease(walk.p) : 1
-  const e = east ? (north ? 10 : 10 * k) : 0, n = north ? 10 * k : 0
+  const e = free ? free[0] : east ? (north ? 10 : 10 * k) : 0, n = free ? free[1] : north ? 10 * k : 0
   const pos = moved(e / 1000, n / 1000)
-  const spot: Spot6 = step < 3 ? 'globe' : north && walk.done ? 'top' : 'pier'
+  const spot: Spot6 = step < 3 ? 'globe' : north && walk.done && !free ? 'top' : 'pier'
   const task = T.current
   const { hint, next }: { hint: string; next: 'm' | 'e' | 'n' | null } = (() => {
     if (!task) return { hint: '都做完了。纬度 1° 到处都约 111 km，经度 1° 要乘上 cos φ，到了两极缩成 0。', next: null }
     if (walk.busy) return { hint: '手机在挪…', next: null }
+    if (dragging) return { hint: `往东 ${e.toFixed(1)} m，往北 ${n.toFixed(1)} m：看经度和纬度的末位哪个跳得快`, next: null }
     if (step === 0) return { hint: '量经度角：连线在赤道面上的投影和 x 轴的夹角', next: 'm' }
     if (step === 1) return { hint: '量纬度角：连线和赤道面的夹角', next: 'm' }
     if (step === 2) return { hint: '量高度：离地心的距离减去地球半径', next: 'm' }
@@ -48,13 +62,13 @@ export default function Lesson6() {
   })()
   const dLon = pos.lon - HOME.lon, dLat = pos.lat - HOME.lat
   const screen = { title: '我的位置', rows: [
-    { k: '经度', v: `东经 ${deg5(pos.lon)}°`, hi: east },
-    { k: '纬度', v: `北纬 ${deg5(pos.lat)}°`, hi: north },
+    { k: '经度', v: `东经 ${deg5(pos.lon)}°`, hi: east || e > 0 },
+    { k: '纬度', v: `北纬 ${deg5(pos.lat)}°`, hi: north || n > 0 },
     { k: '海拔', v: `${(G.h * 1000).toFixed(0)} m` },
   ] }
   return (
-    <LabShell narration={voiced(NARRATION['6'], VOICE)} title="卫星定位" lessons={LESSONS} current="6" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="量 · 挪"
-      stage={<Scene6 spot={spot} step={step} phone={[e, n]} screen={screen} rings={spot === 'top'} readout={`东经 ${deg5(pos.lon)}°  北纬 ${deg5(pos.lat)}°`}
+    <LabShell narration={voiced(NARRATION['6'], VOICE)} title="卫星定位" lessons={LESSONS} current="6" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="量 · 挪（到了门外，手机可以直接拖）"
+      stage={<Scene6 spot={spot} step={step} phone={[e, n]} screen={screen} rings={spot === 'top'} dragging={dragging} onDragStart={() => setDragging(true)} onDrag={dragTo} onDragEnd={dragEnd} readout={`东经 ${deg5(pos.lon)}°  北纬 ${deg5(pos.lat)}°`}
         txt={{ lon: G.lon.toFixed(2), lat: G.lat.toFixed(2), r: G.r.toFixed(2), h: (G.h * 1000).toFixed(0), eq: A0.lonDeg.toFixed(1), l40: A.lonDeg.toFixed(1) }} />}
       lesson={<LessonBlock no="6" title="把坐标变成经纬度" concept="两个角定方向，一个距离定高低" tasks={TASKS} done={T.done} current={task?.id}
         theory={<>
@@ -93,9 +107,9 @@ export default function Lesson6() {
               <tr className="border-t border-white/10"><td className="py-1.5 text-white/70">经度（北纬 40°）</td><td>{A.lonDeg.toFixed(1)} km</td><td className="text-right">{(A.lonSec * 1000).toFixed(1)} m</td></tr>
             </tbody>
           </table>
-          {east && <div className="hint-in mt-3 grid grid-cols-2 gap-2">
-            <ParamTile symbol="Δλ" value={`+${toSec(dLon).toFixed(2)}″`} unit={`往东 ${e.toFixed(0)} m`} />
-            <ParamTile symbol="Δφ" value={north ? `+${toSec(dLat).toFixed(2)}″` : '—'} unit={`往北 ${n.toFixed(0)} m`} />
+          {(east || e > 0 || n > 0) && <div className="hint-in mt-3 grid grid-cols-2 gap-2">
+            <ParamTile symbol="Δλ" value={`+${toSec(dLon).toFixed(2)}″`} unit={`往东 ${e.toFixed(e % 1 ? 1 : 0)} m`} />
+            <ParamTile symbol="Δφ" value={north || n > 0 ? `+${toSec(dLat).toFixed(2)}″` : '—'} unit={`往北 ${n.toFixed(n % 1 ? 1 : 0)} m`} />
           </div>}
         </Glass>
       }

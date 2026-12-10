@@ -51,6 +51,9 @@ export default function Lesson5() {
   const [all, setAll] = useState(false)
   const day = useRun()
   const T = useTasks('gewu:gnss:5', TASKS)
+  // 直接拖卫星：沿轨道拖到哪儿，时间就走到哪儿；拖满一天和按“转一天”一样算数
+  const [dragging, setDragging] = useState(false)
+  const scrub = (sec: number) => { if (day.busy || (kind === 'meo' && !calc)) return; day.reset(sec / SIDEREAL) }
   const t = day.p * SIDEREAL
   const pick = (k: OrbitKey) => { setKind(k); setAll(false); day.reset() }
   const spinDay = () => { if (day.busy) return; setAll(false); day.run(9) }
@@ -63,6 +66,7 @@ export default function Lesson5() {
   const { hint, next }: { hint: string; next: 'pick' | 'day' | 'calc' | 'all' | null } = (() => {
     if (!task) return { hint: '都做完了。中圆轨道的卫星跑遍全球，静止和倾斜同步的守在亚洲上空。', next: null }
     if (day.busy) return { hint: '地球在自转，卫星在转…', next: null }
+    if (dragging) return { hint: `第 ${(day.p * SIDEREAL / 3600).toFixed(1)} 小时：拖着卫星走，星下点跟着在地图上画线`, next: null }
     if (task.id === 'all') return { hint: '点亮整个星座', next: 'all' }
     if (want && kind !== want) return { hint: `换成${ORBITS[want].name}轨道`, next: 'pick' }
     if (task.id === 'calc') return { hint: '先按比例算出中圆轨道的周期', next: 'calc' }
@@ -71,8 +75,8 @@ export default function Lesson5() {
 
   const o = ORBITS[kind].orbit, T5 = periodOf(o), v = orbitSpeed(o.r, T5), g = groundTrack(o, t)
   return (
-    <LabShell narration={voiced(NARRATION['5'], VOICE)} title="卫星定位" lessons={LESSONS} current="5" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="时间"
-      stage={<Scene5 kind={kind} t={t} all={all} />}
+    <LabShell narration={voiced(NARRATION['5'], VOICE)} title="卫星定位" lessons={LESSONS} current="5" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="时间（也可以按住卫星沿轨道拖）"
+      stage={<Scene5 kind={kind} t={t} all={all} busy={day.busy} dragging={dragging} onScrub={scrub} onDragStart={() => setDragging(true)} onDragEnd={() => setDragging(false)} />}
       lesson={<LessonBlock no="5" title="卫星在哪儿" concept="轨道越高转得越慢，星下点跟着地球自转挪" tasks={TASKS} done={T.done} current={task?.id}
         theory={<>
           <p>开普勒第三定律：绕同一个中心天体的卫星，r³/T² 相同。所以 T = T₀ (r / r₀)^(3/2)，由轨道半径就能算出周期；速度 v = 2πr / T。</p>

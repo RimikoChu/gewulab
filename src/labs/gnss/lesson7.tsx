@@ -27,19 +27,23 @@ export default function Lesson7() {
   const [rows, setRows] = useState<PlaceKey[]>([])
   const fire = useRun()
   const T = useTasks('gewu:gnss:7', TASKS)
+  // 直接拖一条定位线：交角跟着变，菱形和 50 个点跟着拉长或收拢。只是试一试，不计入记录；换地点或重新定位就回到这个地点本来的交角
+  const [free, setFree] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
   const fixed = !!shot && shot.place === place && shot.ion === ion && fire.done
   const n = shot && shot.place === place && shot.ion === ion ? Math.round(fire.p * 50) : 0
-  const locate = () => { if (fire.busy) return; setShot({ place, ion }); fire.run(2.6) }
+  const locate = () => { if (fire.busy) return; setFree(null); setShot({ place, ion }); fire.run(2.6) }
   useEffect(() => { if (fire.done && shot?.ion && shot.place === 'plaza') T.check(id => id === 'ion') }, [fire.done])   // eslint-disable-line react-hooks/exhaustive-deps
-  const record = () => { if (!fixed || ion || rows.includes(place)) return; const r = [...rows, place]; setRows(r); T.check(id => r.includes(id as PlaceKey)) }
-  const pick = (k: PlaceKey) => { setPlace(k); setReflect(false); fire.reset() }
+  const record = () => { if (!fixed || free !== null || ion || rows.includes(place)) return; const r = [...rows, place]; setRows(r); T.check(id => r.includes(id as PlaceKey)) }
+  const pick = (k: PlaceKey) => { setFree(null); setPlace(k); setReflect(false); fire.reset() }
   const second = () => { if (place === 'street') { setReflect(true); T.check(id => id === 'reflect') } else { setIon(v => !v); fire.reset() } }
-  const resetAll = () => { setPlace('plaza'); setIon(false); setReflect(false); setShot(null); setRows([]); fire.reset(); T.reset() }
+  const resetAll = () => { setFree(null); setDragging(false); setPlace('plaza'); setIon(false); setReflect(false); setShot(null); setRows([]); fire.reset(); T.reset() }
 
   const task = T.current
   const want: PlaceKey | null = !task ? null : task.id === 'ion' ? 'plaza' : task.id === 'reflect' ? 'street' : task.id as PlaceKey
   const { hint, next }: { hint: string; next: 'place' | 'fire' | 'second' | 'record' | null } = (() => {
-    if (!task) return { hint: '都做完了。卫星在天上散得越开，定位越准。', next: null }
+    if (dragging) return { hint: `交角 ${Math.round(free ?? 0)}°：交得越斜，菱形拉得越长`, next: null }
+    if (!task) return { hint: '都做完了。拖一拖地上的定位线，看交角怎样把误差放大。', next: null }
     if (fire.busy) return { hint: '正在定位…', next: null }
     if (want && place !== want) return { hint: `到${PLACES[want].name}去`, next: 'place' }
     if (task.id === 'reflect') return { hint: '看反射的信号：东边那颗卫星被楼挡住了', next: 'second' }
@@ -48,11 +52,11 @@ export default function Lesson7() {
     return { hint: '读出散开的范围，记下来', next: 'record' }
   })()
 
-  const ang = PLACES[place].angle, d = errorDiamond(BAND, ang)
+  const ang = free ?? PLACES[place].angle, d = errorDiamond(BAND, ang)
   const screen = { title: '定位', big: fixed ? `±${(d.long / 2).toFixed(0)} m` : '…', bigNote: '位置周围那个浅色圆圈的大小', rows: [{ k: '看得见的卫星', v: `${PLACES[place].sats} 颗` }] }
   return (
-    <LabShell narration={voiced(NARRATION['7'], VOICE)} title="卫星定位" lessons={LESSONS} current="7" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="定位"
-      stage={<Scene7 place={place} n={n} ion={ion} reflect={reflect} screen={screen} />}
+    <LabShell narration={voiced(NARRATION['7'], VOICE)} title="卫星定位" lessons={LESSONS} current="7" onLesson={goLesson} banner={T.banner} onReset={resetAll} hint={hint} actionsLabel="定位（地上的定位线可以拖）"
+      stage={<Scene7 place={place} n={free !== null ? 50 : n} ion={ion} reflect={reflect} screen={screen} angle={ang} canDrag={!fire.busy} dragging={dragging} onDragStart={() => setDragging(true)} onAngle={setFree} onDragEnd={() => setDragging(false)} />}
       lesson={<LessonBlock no="7" title="为什么有时不准" concept="卫星散得开才准，挤在一起就差得远" tasks={TASKS} done={T.done} current={task?.id}
         theory={<>
           <p>每个距离都有一点误差，定位线就成了一条有宽度的带子。两条带子相交，重叠的地方是一个菱形：交角 θ 时，长对角线 w ÷ sin(θ/2)，短对角线 w ÷ cos(θ/2)。垂直相交时最小，交得越斜拉得越长。</p>
@@ -70,14 +74,14 @@ export default function Lesson7() {
       panel={
         <Glass className="px-4 py-4">
           <div className="text-center">
-            <div className="text-[13px] text-white/60">{PLACES[place].name}：50 个点散开的范围</div>
-            <div className="mt-1 text-[38px] leading-none font-bold tracking-tight tabular-nums">{fixed ? `${d.long.toFixed(1)} × ${d.short.toFixed(1)}` : '—'}<span className="ml-1 text-[15px] font-medium text-white/55">m</span></div>
+            <div className="text-[13px] text-white/60">{free !== null ? `交角 ${Math.round(ang)}° 时散开的范围` : `${PLACES[place].name}：50 个点散开的范围`}</div>
+            <div className="mt-1 text-[38px] leading-none font-bold tracking-tight tabular-nums">{fixed || free !== null ? `${d.long.toFixed(1)} × ${d.short.toFixed(1)}` : '—'}<span className="ml-1 text-[15px] font-medium text-white/55">m</span></div>
             {fixed && ion && <p className="mt-1.5 text-[13.5px] text-[#c9b6ff]">整团点偏开约 {ION_SHIFT} m（示意）</p>}
           </div>
           <h2 className="mt-5 text-[12.5px] text-white/55">关键参数</h2>
           <div className="mt-2 grid grid-cols-3 gap-2">
             <ParamTile symbol="w" value={String(BAND)} unit="m · 每条带宽" />
-            <ParamTile symbol="θ" value={`${ang}°`} unit="定位线交角" />
+            <ParamTile symbol="θ" value={`${Math.round(ang)}°`} unit="定位线交角" />
             <ParamTile symbol="n" value={String(PLACES[place].sats)} unit="看得见的卫星" />
           </div>
           <p className="mt-2 font-formula text-[14px] italic text-white/70">长 = w ÷ sin(θ/2)，短 = w ÷ cos(θ/2)</p>
@@ -93,7 +97,7 @@ export default function Lesson7() {
       actions={<>
         <LabButton primary pulse={next === 'fire'} onClick={locate} disabled={fire.busy}>定位 50 次</LabButton>
         <LabButton pulse={next === 'second'} onClick={second} disabled={fire.busy || (place === 'street' && reflect)}>{place === 'street' ? '看反射的信号' : ion ? '关上电离层延迟' : '打开电离层延迟'}</LabButton>
-        <LabButton pulse={next === 'record'} onClick={record} disabled={!fixed || ion || rows.includes(place)}>记录</LabButton>
+        <LabButton pulse={next === 'record'} onClick={record} disabled={!fixed || free !== null || ion || rows.includes(place)}>记录</LabButton>
       </>}
       extras={
         <Control label="地点">

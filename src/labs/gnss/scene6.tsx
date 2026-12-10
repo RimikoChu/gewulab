@@ -9,6 +9,7 @@ import { ForceArrow } from '@/lab-kit'
 import { Circle3 } from './earth'
 import { HOME } from './physics'
 import { GROUND, INDOOR, ST } from './world'
+import { GrabRing, useOnce, usePlaneDrag } from './drag'
 
 export type Spot6 = 'globe' | 'pier' | 'top'
 const GR = 2.2
@@ -110,20 +111,37 @@ function Marks() {
 
 const SHOT: Record<Spot6, { target: THREE.Vector3; span: [number, number]; view: [number, number] }> = {
   globe: { target: GC.clone().add(new THREE.Vector3(0.6, 0.1, -0.6)), span: [7.6, 6.4], view: [Math.PI / 2 - 0.55, 0.15] },
-  pier: { target: phoneAt(5, 4.5).setY(1.2), span: [17, 11], view: [0.35, 0.55] },
+  pier: { target: phoneAt(4.2, 4).setY(1.2), span: [19, 12], view: [-0.3, 0.6] },
   top: { target: GC.clone().add(new THREE.Vector3(0.4, 0.3, -0.5)), span: [7.4, 6.4], view: [Math.PI / 2 - 0.7, 0.16] },
 }
 
-export default function Scene6({ spot, step, phone, screen, readout, rings, txt }: { spot: Spot6; step: number; phone: [number, number]; screen: Screen; readout: string; rings: boolean; txt: { lon: string; lat: string; r: string; h: string; eq: string; l40: string } }) {
+/** 门外的手机可以直接拖：指针落在地面上的点换成“往东几米、往北几米” */
+function DragPhone6({ at, screen, on, dragging, onDrag, onStart, onEnd }: { at: THREE.Vector3; screen: Screen; on: boolean; dragging: boolean; onDrag: (e: number, n: number) => void; onStart: () => void; onEnd: () => void }) {
+  const grab = usePlaneDrag(1.2, p => onDrag(p.x - PH0.x, -(p.z - PH0.z)), onStart, onEnd)
+  return (
+    <group position={at}>
+      {on && <GrabRing r={1.1} on={!dragging} />}
+      <group rotation-y={0.35} position-y={dragging ? 0.3 : 0}>
+        <Plinth />
+        <group position-y={0.24}><Phone screen={screen} /></group>
+        {on && <mesh position-y={1.5} {...grab}><boxGeometry args={[2, 3.2, 1.6]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>}
+      </group>
+    </group>
+  )
+}
+
+export default function Scene6({ spot, step, phone, screen, readout, rings, txt, dragging, onDragStart, onDrag, onDragEnd }: { spot: Spot6; step: number; phone: [number, number]; screen: Screen; readout: string; rings: boolean; dragging: boolean; onDragStart: () => void; onDrag: (e: number, n: number) => void; onDragEnd: () => void; txt: { lon: string; lat: string; r: string; h: string; eq: string; l40: string } }) {
   const S = SHOT[spot], P = dir(HOME.lat, HOME.lon).multiplyScalar(GR + 0.3).add(GC)
   const lonA = new THREE.Vector3(Math.cos(rad(58)), 0, -Math.sin(rad(58))).multiplyScalar(1.15).add(GC)
   const latA = dir(20, CUT).multiplyScalar(1.5).add(GC)
   const ph = phoneAt(phone[0], phone[1])
+  const [tip, used] = useOnce('gewu:gnss:6:drag')
   const labels: Label[] = spot === 'pier' ? [
     { id: 'pier', at: [ST.pier.x - 0.4, 1.6, ST.pier.z], ax: 1, name: true, className: 'scene-name -translate-y-1/2', children: '观测墩：坐标早已测准的点' },
     { id: 'e', at: phoneAt(10, 0).setY(0.2).toArray() as [number, number, number], ax: 0.5, className: 'scene-name', children: '往东 10 m' },
     { id: 'n', at: phoneAt(10.6, 10).setY(0.2).toArray() as [number, number, number], className: 'scene-name -translate-y-1/2', children: '往北 10 m' },
     { id: 'read', at: [ph.x + 0.9, 3.4, ph.z], className: 'scene-tag key -translate-y-full', children: readout },
+    ...(tip && !dragging ? [{ id: 'tip', at: [ph.x, 4.6, ph.z] as [number, number, number], ax: 0.5, className: 'scene-tag -translate-y-full', children: '按住手机拖一拖' }] : []),
   ] : [
     { id: 'x', at: [GC.x + GR + 1.25, GC.y, GC.z], className: 'scene-tag -translate-y-1/2', children: <span className="font-formula italic">x</span> },
     { id: 'y', at: [GC.x, GC.y, GC.z - GR - 1.3], className: 'scene-tag -translate-y-1/2', children: <span className="font-formula italic">y</span> },
@@ -141,10 +159,12 @@ export default function Scene6({ spot, step, phone, screen, readout, rings, txt 
       <CutGlobe step={step} rings={rings} />
       {room && <pointLight position={GC.clone().add(new THREE.Vector3(4, 3, 2))} intensity={20} distance={12} decay={1.4} color="#fff3e0" />}
       <Marks />
-      <group position={ph} rotation-y={0.35}>
-        <Plinth />
-        <group position-y={0.24}><Phone screen={screen} /></group>
-      </group>
+      <DragPhone6 at={ph} screen={screen} on={spot === 'pier'} dragging={dragging} onDrag={onDrag} onStart={() => { used(); onDragStart() }} onEnd={onDragEnd} />
+      {/* 拖的时候，地上画出往东、往北各走了多远 */}
+      {spot === 'pier' && (phone[0] > 0.05 || phone[1] > 0.05) && <>
+        <mesh position={phoneAt(phone[0] / 2, 0).setY(0.05)} rotation-x={-Math.PI / 2} renderOrder={5}><planeGeometry args={[Math.max(0.01, phone[0]), 0.2]} /><meshBasicMaterial color="#7fe3d4" toneMapped={false} /></mesh>
+        <mesh position={phoneAt(phone[0], phone[1] / 2).setY(0.05)} rotation-x={-Math.PI / 2} renderOrder={5}><planeGeometry args={[0.2, Math.max(0.01, phone[1])]} /><meshBasicMaterial color="#ffc46b" toneMapped={false} /></mesh>
+      </>}
     </LabStage>
   )
 }
